@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from langgraph.graph.state import CompiledStateGraph
 
-from src.fnma_sentiment_analysis.Core.chat_agent.ChatAgent import chatbot
+from src.fnma_sentiment_analysis.Core.fnma_mbs_agent.FNMAMBSAgent import fnma_mbs_chatbot
 from src.fnma_sentiment_analysis.Data import AgentInfo
 
 DEFAULT_AGENT = "fnma_sentiment_analysis"
@@ -15,7 +15,10 @@ class BaseAgent:
 
 
 agents: dict[str, BaseAgent] = {
-    "fnma_sentiment_analysis": BaseAgent(description="A simple chatbot.", graph=chatbot),
+    "fnma_sentiment_analysis": BaseAgent(
+        description="Expert fixed-income analyst for FNMA MBS market sentiment analysis from PDF documents.",
+        graph=fnma_mbs_chatbot
+    ),
 }
 
 

@@ -1,2 +1,4 @@
 /venv
 /.idea
+*.pyc
+/src/fnma_sentiment_analysis/LanguageModels/__pycache__

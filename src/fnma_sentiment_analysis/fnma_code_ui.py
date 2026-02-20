@@ -12,8 +12,8 @@ from Frontend.AgentInvoker import AgentInvoker, AgentInvokerClientError
 from Data import ChatHistory, ChatMessage
 from Frontend.Feedback import Feedback
 
-APP_TITLE = "Fanniemae CodeCraft Studio"
-APP_ICON = "🚀"
+APP_TITLE = "FNMA MBS Sentiment Analysis"
+APP_ICON = "📊"
 
 load_dotenv()
 
@@ -213,44 +213,44 @@ async def main() -> None:
             st.markdown(f"**Chat URL:**\n```text\n{chat_url}\n```")
             st.info("Copy the above URL to share or revisit this chat")
 
-        @st.dialog("View / Edit Project", width="large")
+        @st.dialog("View / Edit Chat", width="large")
         def view_edit_project_dialog(project_id: int) -> None:
-            """Dialog for viewing and editing project details."""
-            # Fetch project details
+            """Dialog for viewing and editing chat details."""
+            # Fetch chat details
             try:
                 response = requests.get(f"{agent_client.base_url}/projects/{project_id}", timeout=10)
                 if response.status_code != 200:
-                    st.error("Failed to load project details")
+                    st.error("Failed to load chat details")
                     return
 
                 project = response.json()
             except Exception as e:
-                st.error(f"Error loading project: {str(e)}")
+                st.error(f"Error loading chat: {str(e)}")
                 return
 
-            st.markdown("### Project Details")
+            st.markdown("### Chat Details")
 
             # Editable fields
             project_name = st.text_input(
-                "Project Name *",
+                "Chat Name *",
                 value=project['name'],
-                placeholder="e.g., Capital Markets Pricing",
-                help="Enter a unique name for your project"
+                placeholder="e.g., Q1 2024 MBS Analysis",
+                help="Enter a unique name for your chat session"
             )
 
             project_description = st.text_area(
-                "Project Description",
+                "Chat Description",
                 value=project.get('description', ''),
-                placeholder="Brief description of the project...",
-                help="Describe what this project is about",
+                placeholder="Brief description of this analysis session...",
+                help="Describe what this chat session is about",
                 height=100
             )
 
             github_url = st.text_input(
-                "GitHub Repository URL",
+                "Reference URL (Optional)",
                 value=project.get('github_url', ''),
-                placeholder="https://github.com/username/repository.git",
-                help="Enter the GitHub repository URL for this project"
+                placeholder="https://...",
+                help="Enter a reference URL for this analysis session"
             )
 
             st.markdown("### Documentation Files (Markdown Format)")
@@ -261,10 +261,10 @@ async def main() -> None:
             technical_doc_current = project.get('technical_document', '')
             architecture_doc_current = project.get('architecture_document', '')
 
-            # Business Context Document
+            # Market Context Document
             col1, col2 = st.columns([3, 1])
             with col1:
-                st.markdown("**Business Context Document**")
+                st.markdown("**Market Context Document**")
             with col2:
                 if business_context_current:
                     st.success(f"✓ {len(business_context_current)} chars")
@@ -272,20 +272,20 @@ async def main() -> None:
                     st.warning("Empty")
 
             if business_context_current:
-                with st.expander("📄 View Current Business Context"):
+                with st.expander("📄 View Current Market Context"):
                     st.markdown(business_context_current)
 
             business_context_file = st.file_uploader(
-                "Upload new Business Context (optional)",
+                "Upload new Market Context (optional)",
                 type=['md'],
-                help="Upload to replace existing business context",
+                help="Upload to replace existing market context",
                 key=f"business_{project_id}"
             )
 
-            # Technical Document
+            # Analysis Notes
             col1, col2 = st.columns([3, 1])
             with col1:
-                st.markdown("**Technical Document**")
+                st.markdown("**Analysis Notes**")
             with col2:
                 if technical_doc_current:
                     st.success(f"✓ {len(technical_doc_current)} chars")
@@ -293,20 +293,20 @@ async def main() -> None:
                     st.warning("Empty")
 
             if technical_doc_current:
-                with st.expander("📄 View Current Technical Document"):
+                with st.expander("📄 View Current Analysis Notes"):
                     st.markdown(technical_doc_current)
 
             technical_doc_file = st.file_uploader(
-                "Upload new Technical Document (optional)",
+                "Upload new Analysis Notes (optional)",
                 type=['md'],
-                help="Upload to replace existing technical document",
+                help="Upload to replace existing analysis notes",
                 key=f"technical_{project_id}"
             )
 
-            # Architecture Document
+            # Research Document
             col1, col2 = st.columns([3, 1])
             with col1:
-                st.markdown("**Architecture Document**")
+                st.markdown("**Research Document**")
             with col2:
                 if architecture_doc_current:
                     st.success(f"✓ {len(architecture_doc_current)} chars")
@@ -314,13 +314,13 @@ async def main() -> None:
                     st.warning("Empty")
 
             if architecture_doc_current:
-                with st.expander("📄 View Current Architecture Document"):
+                with st.expander("📄 View Current Research Document"):
                     st.markdown(architecture_doc_current)
 
             architecture_doc_file = st.file_uploader(
-                "Upload new Architecture Document (optional)",
+                "Upload new Research Document (optional)",
                 type=['md'],
-                help="Upload to replace existing architecture document",
+                help="Upload to replace existing research document",
                 key=f"architecture_{project_id}"
             )
 
@@ -332,7 +332,7 @@ async def main() -> None:
                 if st.button("💾 Save Changes", type="primary", use_container_width=True):
                     # Validation
                     if not project_name or project_name.strip() == "":
-                        st.error("❌ Project name is required!")
+                        st.error("❌ Chat name is required!")
                         return
 
                     # Read new file contents if uploaded
@@ -368,7 +368,7 @@ async def main() -> None:
                             )
 
                         if response.status_code == 200:
-                            st.success(f"✅ Project '{project_name}' updated successfully!")
+                            st.success(f"✅ Chat '{project_name}' updated successfully!")
                             st.balloons()
                             # Update current project in session if it's the active one
                             if st.session_state.get('active_project_id') == project_id:
@@ -377,7 +377,7 @@ async def main() -> None:
                         elif response.status_code == 400:
                             st.error(f"❌ {response.json().get('detail', 'Update failed')}")
                         else:
-                            st.error(f"❌ Error updating project: {response.status_code}")
+                            st.error(f"❌ Error updating chat: {response.status_code}")
 
                     except requests.exceptions.ConnectionError:
                         st.error("❌ Cannot connect to the agent server. Make sure it's running.")
@@ -397,19 +397,19 @@ async def main() -> None:
 
             # Confirmation for delete
             if st.session_state.get('confirm_delete_project') == project_id:
-                st.warning(f"⚠️ Are you sure you want to delete project '{project_name}'? This action cannot be undone!")
+                st.warning(f"⚠️ Are you sure you want to delete chat '{project_name}'? This action cannot be undone!")
                 col1, col2 = st.columns(2)
                 with col1:
                     if st.button("✅ Yes, Delete", type="primary", use_container_width=True):
                         try:
-                            with st.spinner("Deleting project..."):
+                            with st.spinner("Deleting chat..."):
                                 response = requests.delete(
                                     f"{agent_client.base_url}/projects/{project_id}",
                                     timeout=10
                                 )
 
                             if response.status_code == 204:
-                                st.success(f"✅ Project '{project_name}' deleted successfully!")
+                                st.success(f"✅ Chat '{project_name}' deleted successfully!")
                                 # Clear session state if deleted project was active
                                 if st.session_state.get('active_project_id') == project_id:
                                     st.session_state.active_project_id = None
@@ -419,7 +419,7 @@ async def main() -> None:
                                 st.session_state.confirm_delete_project = None
                                 st.rerun()
                             else:
-                                st.error(f"❌ Error deleting project: {response.status_code}")
+                                st.error(f"❌ Error deleting chat: {response.status_code}")
 
                         except requests.exceptions.ConnectionError:
                             st.error("❌ Cannot connect to the agent server.")
@@ -431,60 +431,60 @@ async def main() -> None:
                         st.session_state.confirm_delete_project = None
                         st.rerun()
 
-        @st.dialog("Create New Project", width="large")
+        @st.dialog("Create New Chat", width="large")
         def create_project_dialog() -> None:
-            """Dialog for creating a new project with documentation uploads."""
-            st.markdown("### Project Information")
+            """Dialog for creating a new chat session with documentation uploads."""
+            st.markdown("### Chat Information")
 
-            # Project name and description
+            # Chat name and description
             project_name = st.text_input(
-                "Project Name *",
-                placeholder="e.g., Capital Markets Pricing",
-                help="Enter a unique name for your project"
+                "Chat Name *",
+                placeholder="e.g., Q1 2024 MBS Analysis",
+                help="Enter a unique name for your chat session"
             )
 
             project_description = st.text_area(
-                "Project Description",
-                placeholder="Brief description of the project...",
-                help="Describe what this project is about",
+                "Chat Description",
+                placeholder="Brief description of this analysis session...",
+                help="Describe what this chat session is about",
                 height=100
             )
 
             github_url = st.text_input(
-                "GitHub Repository URL",
-                placeholder="https://github.com/username/repository.git",
-                help="Enter the GitHub repository URL for this project"
+                "Reference URL (Optional)",
+                placeholder="https://...",
+                help="Enter a reference URL for this analysis session"
             )
 
             st.markdown("### Documentation Files (Markdown Format)")
-            st.info("📝 Upload your project documentation files in Markdown (.md) format")
+            st.info("📝 Upload your MBS analysis documentation files in Markdown (.md) format")
 
             # File uploaders for documentation
             business_context_file = st.file_uploader(
-                "Business Context Document",
+                "Market Context Document",
                 type=['md'],
-                help="Upload business requirements and context"
+                help="Upload market analysis and business context"
             )
 
             technical_doc_file = st.file_uploader(
-                "Technical Document",
+                "Analysis Notes",
                 type=['md'],
-                help="Upload technical specifications and requirements"
+                help="Upload technical analysis notes and observations"
             )
 
             architecture_doc_file = st.file_uploader(
-                "Architecture Document",
+                "Research Document",
                 type=['md'],
-                help="Upload system architecture and design documents"
+                help="Upload research documents and background materials"
             )
 
             # Create button
             col1, col2 = st.columns([1, 4])
             with col1:
-                if st.button("Create Project", type="primary", use_container_width=True):
+                if st.button("Create Chat", type="primary", use_container_width=True):
                     # Validation
                     if not project_name or project_name.strip() == "":
-                        st.error("❌ Project name is required!")
+                        st.error("❌ Chat name is required!")
                         return
 
                     # Read file contents
@@ -520,14 +520,14 @@ async def main() -> None:
                             )
 
                         if response.status_code == 201:
-                            st.success(f"✅ Project '{project_name}' created successfully!")
+                            st.success(f"✅ Chat '{project_name}' created successfully!")
                             st.balloons()
                             st.session_state.show_create_project = False
                             st.rerun()
                         elif response.status_code == 400:
-                            st.error(f"❌ {response.json().get('detail', 'Project already exists')}")
+                            st.error(f"❌ {response.json().get('detail', 'Chat already exists')}")
                         else:
-                            st.error(f"❌ Error creating project: {response.status_code}")
+                            st.error(f"❌ Error creating chat: {response.status_code}")
 
                     except requests.exceptions.ConnectionError:
                         st.error("❌ Cannot connect to the agent server. Make sure it's running.")
@@ -543,7 +543,7 @@ async def main() -> None:
 
         # Fetch and display projects
         st.markdown("---")
-        st.markdown("### 📁 Projects")
+        st.markdown("### 💬 Chat Sessions")
 
         # Fetch all projects
         try:
@@ -585,7 +585,7 @@ async def main() -> None:
                                 "✏️",
                                 key=f"edit_{project_id}",
                                 use_container_width=True,
-                                help="View/Edit project details"
+                                help="View/Edit chat details"
                             )
 
                         if edit_clicked:
@@ -605,10 +605,10 @@ async def main() -> None:
                                     project_data = project_detail_response.json()
                                     st.session_state.current_project = project_data
                                 else:
-                                    st.error("Failed to load project details")
+                                    st.error("Failed to load chat details")
                                     continue
                             except Exception as e:
-                                st.error(f"Error loading project: {str(e)}")
+                                st.error(f"Error loading chat: {str(e)}")
                                 continue
 
                             # If project doesn't have a session, create one
@@ -627,12 +627,12 @@ async def main() -> None:
                                         st.session_state.active_project_id = project_id
                                         st.session_state.messages = []
                                         st.session_state.send_project_context = True  # Flag to send context
-                                        st.success(f"✓ Loaded project: {project_name}")
+                                        st.success(f"✓ Loaded chat: {project_name}")
                                         st.rerun()
                                     else:
-                                        st.error(f"Failed to create session for project")
+                                        st.error(f"Failed to create session for chat")
                                 except Exception as e:
-                                    st.error(f"Error creating session: {str(e)}")
+                                    st.error(f"Error creating chat session: {str(e)}")
                             else:
                                 # Use existing session
                                 st.session_state.thread_id = project_session
@@ -648,20 +648,20 @@ async def main() -> None:
                                     st.session_state.messages = []
                                     st.session_state.send_project_context = True
 
-                                st.success(f"✓ Loaded project: {project_name}")
+                                st.success(f"✓ Loaded chat: {project_name}")
                                 st.rerun()
 
                 else:
-                    st.info("No projects yet. Create your first project!")
+                    st.info("No chat sessions yet. Create your first chat!")
 
         except requests.exceptions.ConnectionError:
-            st.warning("⚠️ Cannot connect to server. Projects unavailable.")
+            st.warning("⚠️ Cannot connect to server. Chat sessions unavailable.")
         except Exception as e:
-            st.warning(f"⚠️ Error loading projects: {str(e)}")
+            st.warning(f"⚠️ Error loading chat sessions: {str(e)}")
 
-        # Add Create Project button
+        # Add Create Chat button
         st.markdown("---")
-        if st.button("➕ Create New Project", use_container_width=True, type="primary"):
+        if st.button("➕ Create New Chat", use_container_width=True, type="primary"):
             create_project_dialog()
 
 
@@ -671,18 +671,17 @@ async def main() -> None:
     feedback: Feedback = Feedback(st)
 
     if len(messages) == 0:
-        WELCOME = """Hello! Welcome to **FannieMae CodeCraft Studio** - Your AI-Powered Development Companion 🚀\n
+        WELCOME = """Hello! Welcome to **FNMA MBS Sentiment Analysis** - Your AI-Powered Market Intelligence Platform 📊\n
 
 I can help you with:\n
 
-**🎨 Generate Code** - Create complete features, APIs, and applications in multiple languages\n
-**🧪 Write Unit Tests** - Generate comprehensive test suites with proper structure\n
-**📁 Manage Projects** - Organize your work with project documentation and context\n
-**🔀 GitHub Integration** - Clone repos, create branches, and open pull requests\n
-**🔍 PR Review & Auto-Fix** - Check PR status, review comments, and automatically fix issues\n
-**🏗️ Architecture Support** - Java, Python, Node.js, Angular, React, and more\n
+**📄 Analyze Documents** - Upload and analyze FNMA MBS PDF documents for market sentiment\n
+**📊 Sentiment Scoring** - Get detailed sentiment analysis with confidence scores\n
+**💡 Market Insights** - Extract key insights and market trends from documents\n
+**📈 Historical Analysis** - Compare sentiment across multiple documents and time periods\n
+**🎯 Risk Assessment** - Identify potential risks and opportunities in the MBS market\n
 
-**Select a project from the sidebar** to get started, or ask me anything!"""
+**Create a new chat from the sidebar** to get started, or ask me anything about FNMA MBS market sentiment!"""
 
         with st.chat_message("ai"):
             st.markdown(WELCOME)
@@ -718,7 +717,7 @@ I can help you with:\n
         messages.append(ChatMessage(type="human", content=user_input))
         st.chat_message("human").write(user_input)
         try:
-            with st.spinner("🚀 FannieMae CodeCraft Studio is crafting your solution..."):
+            with st.spinner("🚀 FNMA MBS Sentiment Analysis is analyzing..."):
                 stream = agent_client.astream(
                     message=full_message,  # Send with context if available
                     model='gpt-4o',
@@ -827,7 +826,19 @@ async def draw_messages(
 
                         # Expect one ToolMessage for each tool call.
                         for _ in range(len(call_results)):
-                            tool_result: ChatMessage = await anext(messages_agen)
+                            tool_result = await anext(messages_agen)
+
+                            # Handle potential streaming tokens before tool result
+                            while isinstance(tool_result, str):
+                                # Skip streaming tokens in tool result context
+                                tool_result = await anext(messages_agen)
+
+                            # Now check if we have a valid ChatMessage
+                            if not isinstance(tool_result, ChatMessage):
+                                st.error(f"Unexpected message type: {type(tool_result)}")
+                                st.write(tool_result)
+                                st.stop()
+
                             if tool_result.type != "tool":
                                 st.error(f"Unexpected ChatMessage type: {tool_result.type}")
                                 st.write(tool_result)

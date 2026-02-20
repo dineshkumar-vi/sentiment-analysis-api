@@ -29,6 +29,6 @@ ModelT: TypeAlias = (
 def get_model(model_name: AllModelEnum, /) -> ModelT:
     # NOTE: models with streaming=True will send tokens as they are generated
     # if the /stream endpoint is called with stream_tokens=True (the default)
-    api_key = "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"
-    return ChatOpenAI(model='gpt-4o', temperature=0.5, streaming=True ,api_key=api_key)
+    api_key = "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"
+    return ChatOpenAI(model='gpt-5.2', streaming=True ,api_key=api_key)
 
