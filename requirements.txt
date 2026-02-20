@@ -1,0 +1,29 @@
+streamlit==1.54.0
+langchain-openai
+fastapi ~=0.129.0
+httpx ~=0.28.1
+langchain-core ~=1.2.12
+langchain-community ~=0.4.1
+langchain-anthropic==1.3.3
+langchain-aws ~=1.2.3
+langgraph ~=1.0.8
+langgraph-checkpoint-sqlite ~=3.0.3
+langgraph-checkpoint-postgres ~=3.0.4
+numexpr ~=2.14.1
+psycopg[binary,pool] ~=3.3.2
+pyarrow >=23.0.0 # python 3.13+ support
+pydantic ~=2.12.5
+pydantic-settings ~=2.12.0
+pyowm ~=3.5.0
+python-dotenv ~=1.2.1
+setuptools ~=82.0.0
+uvicorn ~=0.40.0
+pypdf ~=6.7.0
+Pillow ~=12.1.1
+typing_extensions~=4.15.0
+langchain~=1.2.10
+langsmith~=0.7.3
+flask==3.1.2
+flask-cors==6.0.2
+sqlalchemy ~=2.0.0
+psycopg2-binary ~=2.9.9
